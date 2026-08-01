@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vertos Crave - Green Valley (11 AM - 11 PM)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+    }
+    .veg-icon {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px;
+      border-radius: 2px;
+      background: white;
+    }
+    .veg-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #16a34a;
+      border-radius: 50%;
+    }
+    .nonveg-icon {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px;
+      border-radius: 2px;
+      background: white;
+    }
+    .nonveg-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #dc2626;
+      border-radius: 50%;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24 md:pb-8">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-green-700 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm">
+          <i class="fa-solid fa-tree text-2xl text-yellow-300"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-xl tracking-tight leading-none flex items-center gap-2">
+            GREEN VALLEY CRAVES <span class="text-xs bg-yellow-400 text-slate-950 font-bold px-2 py-0.5 rounded-full uppercase">11 AM - 11 PM</span>
+          </h1>
+          <p class="text-xs text-emerald-100 mt-1">Green Valley Colony • Law Gate Side • PG Hub</p>
+        </div>
+      </div>
+
+      <!-- Quick Cart Button (Desktop) -->
+      <button onclick="toggleCartModal()" class="hidden md:flex items-center gap-2 bg-slate-900/40 hover:bg-slate-900/60 text-white px-4 py-2 rounded-xl border border-white/20 transition-all">
+        <i class="fa-solid fa-cart-shopping text-yellow-300"></i>
+        <span class="font-bold">Roomie Cart</span>
+        <span id="cartCountBadge" class="bg-amber-400 text-slate-950 text-xs font-black px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Outlet Timing & Status Banner -->
+  <div class="bg-slate-900 text-slate-200 py-2.5 px-4 text-xs md:text-sm border-b border-slate-800">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-center sm:text-left">
+      <div class="flex items-center gap-2">
+        <span id="openStatusBadge" class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> OPEN NOW
+        </span>
+        <span class="font-medium text-slate-300">
+          <i class="fa-regular fa-clock text-amber-400 mr-1"></i> Timings: <b>11:00 AM – 11:00 PM</b> (Daily)
+        </span>
+      </div>
+      <div class="text-amber-400 font-semibold flex items-center gap-1">
+        <i class="fa-solid fa-tag"></i> Use Code: <span class="bg-amber-400/20 px-2 py-0.5 rounded border border-amber-400/40 font-mono text-white">GVVERTOS15</span> for 15% OFF
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 mt-6">
+
+    <!-- Filters & Search Bar -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 space-y-4">
+      
+      <!-- Search & Preference Toggle -->
+      <div class="flex flex-col md:flex-row gap-3 justify-between items-center">
+        <!-- Search -->
+        <div class="relative w-full md:w-96">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+          <input type="text" id="searchInput" oninput="filterItems()" placeholder="Search Green Valley rolls, thalis, burgers, shakes..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+        </div>
+
+        <!-- Veg/Non-Veg Quick Toggles -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full md:w-auto justify-center text-xs font-semibold">
+          <button onclick="setDietFilter('all')" id="btn-diet-all" class="px-4 py-2 rounded-lg bg-white shadow-sm text-slate-800 transition-all">All Items</button>
+          <button onclick="setDietFilter('veg')" id="btn-diet-veg" class="px-4 py-2 rounded-lg text-slate-600 hover:text-green-700 flex items-center gap-1.5 transition-all">
+            <span class="veg-icon"><span class="veg-dot"></span></span> Veg Only
+          </button>
+          <button onclick="setDietFilter('nonveg')" id="btn-diet-nonveg" class="px-4 py-2 rounded-lg text-slate-600 hover:text-red-700 flex items-center gap-1.5 transition-all">
+            <span class="nonveg-icon"><span class="nonveg-dot"></span></span> Non-Veg
+          </button>
+        </div>
+      </div>
+
+      <!-- Categories Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 pt-2 border-t border-slate-100 text-xs font-bold scrollbar-none" id="categoryContainer">
+        <!-- Dynamically populated categories -->
+      </div>
+    </div>
+
+    <!-- Active Filter Summary -->
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="sectionTitle">
+        <span>Green Valley Menu</span>
+        <span id="itemCountBadge" class="text-xs font-normal text-slate-500 bg-slate-200 px-2 py-0.5 rounded-full">0 items</span>
+      </h2>
+      
+      <div class="text-xs text-slate-500 flex items-center gap-1">
+        <i class="fa-solid fa-motorcycle text-emerald-600"></i>
+        <span>Fast Delivery (11:00 AM to 11:00 PM)</span>
+      </div>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="menuGrid">
+      <!-- Cards rendered via JS -->
+    </div>
+
+  </main>
+
+  <!-- Floating Mobile Cart Trigger -->
+  <div class="fixed bottom-4 left-4 right-4 z-40 md:hidden">
+    <button onclick="toggleCartModal()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3 px-5 rounded-2xl shadow-xl flex items-center justify-between border border-emerald-400/30">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2 rounded-xl text-white relative">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span id="mobileCartBadge" class="absolute -top-2 -right-2 bg-slate-900 text-yellow-300 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border border-amber-400">0</span>
+        </div>
+        <div class="text-left">
+          <div class="text-xs text-emerald-100 font-medium">Roomie Basket</div>
+          <div class="font-extrabold text-sm" id="mobileCartTotal">₹0</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 font-bold text-sm bg-slate-900/30 px-3 py-1.5 rounded-xl">
+        <span>View Bill & Split</span>
+        <i class="fa-solid fa-arrow-right text-xs"></i>
+      </div>
+    </button>
+  </div>
+
+  <!-- Cart & Roomie Bill Splitter Modal -->
+  <div id="cartModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden transition-opacity flex justify-end">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col justify-between overflow-hidden">
+      
+      <!-- Cart Header -->
+      <div class="bg-slate-900 text-white p-4 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-receipt text-amber-400 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-base">Green Valley Basket</h3>
+            <p class="text-xs text-slate-400">Doorstep Delivery (11 AM - 11 PM)</p>
+          </div>
+        </div>
+        <button onclick="toggleCartModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Cart Items List -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-3" id="cartItemList">
+        <!-- Rendered via JS -->
+      </div>
+
+      <!-- Bill Details & Roomie Splitter -->
+      <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-3">
+        
+        <!-- Roomie Bill Splitter Widget -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <div class="flex items-center justify-between text-xs font-bold text-emerald-950 mb-1.5">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-users text-emerald-600"></i> Split among Roomies:
+            </span>
+            <div class="flex items-center gap-2 bg-white px-2 py-0.5 rounded-lg border border-emerald-300">
+              <button onclick="adjustRoomies(-1)" class="text-emerald-700 font-black px-1">-</button>
+              <span id="roomieCount" class="font-bold text-slate-900">3</span>
+              <button onclick="adjustRoomies(1)" class="text-emerald-700 font-black px-1">+</button>
+            </div>
+          </div>
+          <div class="flex justify-between items-center text-xs pt-1 border-t border-emerald-200/60">
+            <span class="text-emerald-900 font-medium">Each Roomie Pays:</span>
+            <span id="perRoomieShare" class="font-extrabold text-emerald-950 text-sm">₹0</span>
+          </div>
+        </div>
+
+        <!-- Bill Breakdown -->
+        <div class="space-y-1.5 text-xs text-slate-600">
+          <div class="flex justify-between">
+            <span>Subtotal</span>
+            <span id="billSubtotal" class="font-semibold text-slate-800">₹0</span>
+          </div>
+          <div class="flex justify-between text-green-600 font-medium" id="discountRow">
+            <span>GV Student Discount (15%)</span>
+            <span id="billDiscount">-₹0</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Green Valley Delivery Charge</span>
+            <span class="text-emerald-600 font-bold">FREE</span>
+          </div>
+          <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+            <span>Total Amount</span>
+            <span id="billFinalTotal" class="text-emerald-600">₹0</span>
+          </div>
+        </div>
+
+        <!-- Order Action Button -->
+        <button onclick="placeOrderSimulated()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 text-sm transition-all">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Send Order to Green Valley Kitchen</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border border-slate-700 flex items-center gap-2 opacity-0 pointer-events-none transition-all z-50">
+    <i class="fa-solid fa-circle-check text-emerald-400" id="toastIcon"></i>
+    <span id="toastMsg">Added to roomie basket!</span>
+  </div>
+
+  <!-- JavaScript App Logic -->
+  <script>
+    // Menu database specifically for 11 AM - 11 PM service in Green Valley
+    const menuData = [
+      // Lunch & Dinner Combos (11 AM - 11 PM)
+      {
+        id: 201,
+        name: "Shahi Paneer + 2 Butter Naan Combo",
+        category: "Lunch & Dinner Dhabas",
+        type: "veg",
+        price: 140,
+        lpuTag: "Prime Lunch/Dinner",
+        location: "Green Valley Central Dhaba",
+        desc: "Rich cashew and cream gravy with cottage cheese, served with 2 hot buttered naans."
+      },
+      {
+        id: 202,
+        name: "Punjabi Kadhai Chicken + 3 Tandoori Roti",
+        category: "Lunch & Dinner Dhabas",
+        type: "nonveg",
+        price: 195,
+        lpuTag: "Student Special",
+        location: "Royal Punjabi Dhaba (GV)",
+        desc: "Spicy chicken stir-fried with onions and capsicum in thick gravy with fresh rotis."
+      },
+      {
+        id: 203,
+        name: "Classic Dal Tadka + Jeera Rice Thali",
+        category: "Lunch & Dinner Dhabas",
+        type: "veg",
+        price: 90,
+        lpuTag: "Everyday Comfort",
+        location: "GV Student Rasoi",
+        desc: "Yellow dal tempered with ghee, cumin & garlic, served with basmati rice and pickle."
+      },
+      {
+        id: 204,
+        name: "Home-style Egg Curry (2 Eggs) + Rice",
+        category: "Lunch & Dinner Dhabas",
+        type: "nonveg",
+        price: 95,
+        lpuTag: "Pocket Friendly",
+        location: "Green Valley Kitchen",
+        desc: "Fried boiled eggs cooked in rich onion-tomato gravy with steamed basmati rice."
+      },
+
+      // Rolls & Evening Snacks (11 AM - 11 PM)
+      {
+        id: 101,
+        name: "GV Special Paneer Malai Tikka Roll",
+        category: "Rolls & Fast Food",
+        type: "veg",
+        price: 80,
+        lpuTag: "Top Rated Roll",
+        location: "Green Valley Roll Corner",
+        desc: "Soft grilled paneer tikka drenched in rich cream and mint sauce rolled in hot paratha."
+      },
+      {
+        id: 102,
+        name: "Double Chicken Loaded Cheese Roll",
+        category: "Rolls & Fast Food",
+        type: "nonveg",
+        price: 120,
+        lpuTag: "Protein Heavy",
+        location: "Green Valley Roll Corner",
+        desc: "Double chicken tikka chunks blended with melted cheese and crisp onions."
+      },
+      {
+        id: 104,
+        name: "Crispy Kurkure Veg Momos (10 Pcs)",
+        category: "Rolls & Fast Food",
+        type: "veg",
+        price: 80,
+        lpuTag: "Extra Crunchy",
+        location: "GV Momo Hub",
+        desc: "Cornflake-crusted deep fried momos served with fiery chili garlic chutney."
+      },
+      {
+        id: 105,
+        name: "Steamed Chicken Momos (10 Pcs)",
+        category: "Rolls & Fast Food",
+        type: "nonveg",
+        price: 100,
+        lpuTag: "Hot & Fresh",
+        location: "GV Momo Hub",
+        desc: "Thin-wrapper dumplings filled with seasoned chicken, served with mayonnaise."
+      },
+
+      // Biryani & Rice Wok (11 AM - 11 PM)
+      {
+        id: 301,
+        name: "Hyderabadi Chicken Dum Biryani",
+        category: "Biryani & Chinese",
+        type: "nonveg",
+        price: 160,
+        lpuTag: "Bestseller",
+        location: "Green Valley Biryani House",
+        desc: "Aromatic basmati rice cooked with marinated chicken, saffron, and served with raita."
+      },
+      {
+        id: 302,
+        name: "Veg Schezwan Fried Rice + Manchurian",
+        category: "Biryani & Chinese",
+        type: "veg",
+        price: 110,
+        lpuTag: "Spicy Combo 🌶️",
+        location: "Street Wok GV",
+        desc: "Spicy wok-tossed fried rice served with vegetable manchurian balls in gravy."
+      },
+
+      // Pizzas & Burgers (11 AM - 11 PM)
+      {
+        id: 401,
+        name: "7\" Peppy Paneer Loaded Pizza",
+        category: "Pizzas & Burgers",
+        type: "veg",
+        price: 149,
+        lpuTag: "Fresh Dough",
+        location: "Pizza Bakers (GV)",
+        desc: "Topped with spicy paneer tikka, capsicum, red paprika, and 100% mozzarella cheese."
+      },
+      {
+        id: 402,
+        name: "Crispy Chicken Patty Burger + Fries",
+        category: "Pizzas & Burgers",
+        type: "nonveg",
+        price: 99,
+        lpuTag: "Quick Snack",
+        location: "Grill N Chill (GV)",
+        desc: "Crispy fried chicken patty topped with cheese slice, mayonnaise, and salted fries."
+      },
+
+      // Tea, Shakes & Desserts (11 AM - 11 PM)
+      {
+        id: 501,
+        name: "Kulhad Masala Chai + Maska Bun",
+        category: "Shakes & Tea",
+        type: "veg",
+        price: 45,
+        lpuTag: "11 AM Refreshment",
+        location: "Chai Nagri GV",
+        desc: "Ginger-cardamom tea served in traditional clay cup with toasted butter bun."
+      },
+      {
+        id: 502,
+        name: "Thick Oreo Chocolate Fudge Shake",
+        category: "Shakes & Tea",
+        type: "veg",
+        price: 80,
+        lpuTag: "Cold & Creamy",
+        location: "GV Shake Corner",
+        desc: "Rich chocolate milk blended with crushed Oreos and topped with dark fudge."
+      }
+    ];
+
+    // App State
+    let cart = [];
+    let currentCategory = "All";
+    let currentDietFilter = "all";
+    let roomieCount = 3;
+
+    const categories = ["All", "Lunch & Dinner Dhabas", "Rolls & Fast Food", "Biryani & Chinese", "Pizzas & Burgers", "Shakes & Tea"];
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      checkTimeStatus();
+      renderCategoryPills();
+      renderMenuItems();
+      updateCartUI();
+    });
+
+    // Automatically check if currently open (11 AM to 11 PM)
+    function checkTimeStatus() {
+      const now = new Date();
+      const currentHour = now.getHours(); // 0 - 23
+      const badge = document.getElementById('openStatusBadge');
+
+      if (currentHour >= 11 && currentHour < 23) {
+        badge.className = "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold flex items-center gap-1.5";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> OPEN NOW`;
+      } else {
+        badge.className = "bg-red-500/20 text-red-400 border border-red-500/30 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold flex items-center gap-1.5";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> CLOSED NOW (Opens 11 AM)`;
+      }
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryContainer');
+      container.innerHTML = categories.map(cat => {
+        const isActive = cat === currentCategory;
+        return `
+          <button onclick="setCategory('${cat}')" 
+            class="px-3.5 py-1.5 rounded-xl whitespace-nowrap transition-all border ${
+              isActive 
+                ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' 
+                : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      renderCategoryPills();
+      filterItems();
+    }
+
+    function setDietFilter(type) {
+      currentDietFilter = type;
+      ['all', 'veg', 'nonveg'].forEach(t => {
+        const btn = document.getElementById(`btn-diet-${t}`);
+        if (t === type) {
+          btn.className = "px-4 py-2 rounded-lg bg-white shadow-sm font-bold text-slate-900 transition-all border border-slate-200";
+        } else {
+          btn.className = "px-4 py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all font-medium";
+        }
+      });
+      filterItems();
+    }
+
+    function filterItems() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      
+      const filtered = menuData.filter(item => {
+        const matchesCategory = (currentCategory === "All") || (item.category === currentCategory);
+        const matchesDiet = (currentDietFilter === "all") || (item.type === currentDietFilter);
+        const matchesSearch = item.name.toLowerCase().includes(query) || 
+                              item.desc.toLowerCase().includes(query) || 
+                              item.lpuTag.toLowerCase().includes(query) ||
+                              item.location.toLowerCase().includes(query);
+
+        return matchesCategory && matchesDiet && matchesSearch;
+      });
+
+      renderMenuItems(filtered);
+    }
+
+    function renderMenuItems(items = menuData) {
+      const grid = document.getElementById('menuGrid');
+      const countBadge = document.getElementById('itemCountBadge');
+      
+      countBadge.textContent = `${items.length} items`;
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200">
+            <i class="fa-solid fa-utensils text-4xl text-slate-300 mb-3"></i>
+            <p class="font-bold text-slate-700">No dishes found!</p>
+            <p class="text-xs text-slate-400 mt-1">Try changing your search term or diet toggle.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const cartItem = cart.find(c => c.id === item.id);
+        const qty = cartItem ? cartItem.qty : 0;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+            
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5">
+                  ${item.type === 'veg' 
+                    ? `<span class="veg-icon" title="Vegetarian"><span class="veg-dot"></span></span>` 
+                    : `<span class="nonveg-icon" title="Non-Vegetarian"><span class="nonveg-dot"></span></span>`}
+                  <span class="text-[11px] font-bold tracking-wide uppercase px-2 py-0.5 rounded-md ${
+                    item.type === 'veg' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'
+                  }">
+                    ${item.type === 'veg' ? 'Veg' : 'Non-Veg'}
+                  </span>
+                </div>
+                <span class="text-[10px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">
+                  ⏱️ ${item.lpuTag}
+                </span>
+              </div>
+
+              <h3 class="font-extrabold text-slate-900 text-base leading-snug group-hover:text-emerald-600 transition-colors">
+                ${item.name}
+              </h3>
+              
+              <div class="text-[11px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
+                <i class="fa-solid fa-store text-emerald-500"></i> ${item.location}
+              </div>
+
+              <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
+                ${item.desc}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 mt-3 border-t border-slate-100">
+              <div>
+                <span class="text-xs text-slate-400 font-medium">Price</span>
+                <div class="text-lg font-black text-slate-900">₹${item.price}</div>
+              </div>
+
+              ${qty === 0 ? `
+                <button onclick="addToCart(${item.id})" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
+                  <i class="fa-solid fa-plus text-[10px]"></i> ADD
+                </button>
+              ` : `
+                <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1">
+                  <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-white border border-emerald-200 font-bold text-emerald-700 text-xs flex items-center justify-center hover:bg-emerald-100">-</button>
+                  <span class="font-extrabold text-xs text-slate-900 px-1">${qty}</span>
+                  <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-emerald-700 font-bold text-white text-xs flex items-center justify-center hover:bg-emerald-800">+</button>
+                </div>
+              `}
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCart(id) {
+      const item = menuData.find(m => m.id === id);
+      if (!item) return;
+
+      cart.push({ ...item, qty: 1 });
+      updateCartUI();
+      renderMenuItems();
+      showToast(`Added "${item.name}" to cart!`);
+    }
+
+    function updateQty(id, change) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx > -1) {
+        cart[idx].qty += change;
+        if (cart[idx].qty <= 0) {
+          cart.splice(idx, 1);
+        }
+      }
+      updateCartUI();
+      renderMenuItems();
+    }
+
+    function updateCartUI() {
+      const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      
+      const discount = Math.round(subtotal * 0.15);
+      const finalTotal = Math.max(0, subtotal - discount);
+      const perHead = roomieCount > 0 ? Math.ceil(finalTotal / roomieCount) : finalTotal;
+
+      document.getElementById('cartCountBadge').textContent = cartCount;
+      document.getElementById('mobileCartBadge').textContent = cartCount;
+      document.getElementById('mobileCartTotal').textContent = `₹${finalTotal}`;
+
+      document.getElementById('billSubtotal').textContent = `₹${subtotal}`;
+      document.getElementById('billDiscount').textContent = `-₹${discount}`;
+      document.getElementById('billFinalTotal').textContent = `₹${finalTotal}`;
+      document.getElementById('perRoomieShare').textContent = `₹${perHead} / person`;
+      document.getElementById('roomieCount').textContent = roomieCount;
+
+      const cartItemList = document.getElementById('cartItemList');
+      if (cart.length === 0) {
+        cartItemList.innerHTML = `
+          <div class="text-center py-16 text-slate-400">
+            <i class="fa-solid fa-basket-shopping text-5xl mb-3 text-slate-200"></i>
+            <p class="font-bold text-slate-600 text-sm">Basket is empty!</p>
+            <p class="text-xs text-slate-400 mt-1">Select Green Valley dishes to share with roomies.</p>
+          </div>
+        `;
+      } else {
+        cartItemList.innerHTML = cart.map(item => `
+          <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200/80 rounded-xl">
+            <div class="flex items-center gap-2.5">
+              ${item.type === 'veg' 
+                ? `<span class="veg-icon"><span class="veg-dot"></span></span>` 
+                : `<span class="nonveg-icon"><span class="nonveg-dot"></span></span>`}
+              <div>
+                <h4 class="font-bold text-xs text-slate-900 leading-snug">${item.name}</h4>
+                <div class="text-[11px] text-slate-500">₹${item.price} × ${item.qty} = <span class="font-bold text-slate-800">₹${item.price * item.qty}</span></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-1.5 py-0.5">
+              <button onclick="updateQty(${item.id}, -1)" class="text-emerald-700 font-black px-1 text-xs">-</button>
+              <span class="font-bold text-xs text-slate-800 px-1">${item.qty}</span>
+              <button onclick="updateQty(${item.id}, 1)" class="text-emerald-700 font-black px-1 text-xs">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function adjustRoomies(change) {
+      roomieCount = Math.max(1, roomieCount + change);
+      updateCartUI();
+    }
+
+    function toggleCartModal() {
+      const modal = document.getElementById('cartModal');
+      modal.classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+
+    function placeOrderSimulated() {
+      if (cart.length === 0) {
+        showToast("Add items to your cart first!");
+        return;
+      }
+      
+      alert(`🎉 Order Placed with Green Valley Kitchen!\n\nOperating Window: 11:00 AM - 11:00 PM\nTotal Payable: ₹${document.getElementById('billFinalTotal').textContent}\nEach Roomie Share (${roomieCount} roomies): ${document.getElementById('perRoomieShare').textContent}`);
+      
+      cart = [];
+      updateCartUI();
+      renderMenuItems();
+      toggleCartModal();
+    }
+  </script>
+</body>
+</html>
+
